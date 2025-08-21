@@ -6,19 +6,20 @@ HOST = "database-1.c32awucyihk7.us-west-1.rds.amazonaws.com"
 PORT = "3306"
 USER = "admin"
 PASSWORD = "manubolusivananda"
-DB = "paddy_disease"   # ⚠️ Better to use `paddy_db` if you created it inside RDS
+DB = "paddy_disease_db"   # ✅ use the DB name you actually created in RDS
 
-# SQLAlchemy connection string for MySQL (PyMySQL driver)
+# ✅ Build SQLAlchemy connection string
+DATABASE_URL = f"mysql+pymysql://{USER}:{PASSWORD}@{HOST}:{PORT}/{DB}"
 
-# Create engine
+# ✅ Create engine
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
 )
 
-# Create session
+# ✅ Create session
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Base class for models
+# ✅ Base class for models
 Base = declarative_base()
 

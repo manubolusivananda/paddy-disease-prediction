@@ -10,8 +10,7 @@ from datetime import datetime
 # -----------------------------
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
- "mysql+pymysql://admin:manubolusivananda@database-1.c32awucyihk7.us-west-1.rds.amazonaws.com:3306/paddy_disease"
-
+    "mysql+pymysql://admin:manubolusivananda@database-1.c32awucyihk7.us-west-1.rds.amazonaws.com:3306/paddy_disease_db"
 )
 engine = create_engine(DATABASE_URL, future=True)
 
@@ -40,12 +39,17 @@ def health():
         return jsonify({"status": "error", "details": str(e)}), 500
 
 # -----------------------------
-# Predict API
+# Predict API (Updated with debug + force JSON)
 # -----------------------------
 @app.post("/api/predict")
 def predict():
     try:
-        data = request.json
+        # ✅ Force JSON parsing and debug log
+        data = request.get_json(force=True)
+        print("📥 Incoming payload:", data)
+
+        if not data:
+            return jsonify({"error": "No JSON payload received"}), 400
 
         # Model expects only 7 numeric features
         features = [
@@ -91,6 +95,7 @@ def predict():
         return jsonify({"prediction": str(pred_label)}), 200
 
     except Exception as e:
+        print("❌ Error in /predict:", str(e))   # ✅ Log error
         return jsonify({"error": str(e)}), 400
 
 # -----------------------------
